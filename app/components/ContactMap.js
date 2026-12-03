@@ -117,26 +117,21 @@ const ContactMap = () => {
     e.preventDefault();
     if (!validate()) return;
 
-    setIsLoading(true);
-    const { name, email, message } = form;
-    const data = { name, email, message };
-    try {
-      const res = await fetch('/api/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      
-      if (res.ok) {
-        setSubmitted(true);
-        setForm({ name: "", email: "", message: "" });
-        setErrors({ name: "", email: "", message: "" });
-      }
-    } catch (error) {
-      console.error('Error:', error);
-    } finally {
-      setIsLoading(false);
+    const phone = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/\D/g, "");
+    if (!phone) {
+      console.error("NEXT_PUBLIC_WHATSAPP_NUMBER no está configurada");
+      return;
     }
+
+    // Abre WhatsApp con el mensaje ya armado. Se hace antes de cualquier await
+    // para que el navegador no bloquee la ventana emergente.
+    const { name, email, message } = form;
+    const text = `Hola, soy ${name.trim()} (${email.trim()}).\n\n${message.trim()}`;
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+
+    setSubmitted(true);
+    setForm({ name: "", email: "", message: "" });
+    setErrors({ name: "", email: "", message: "" });
   };
 
   return (
